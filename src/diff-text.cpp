@@ -291,6 +291,14 @@ namespace Diff
         widget->scroll->scroll_to(off);
     }
 
+    void diff_text_view_share_scroll_pos_no_smooth_scroll(DiffTextView* widget, const DiffTextView* share_from)
+    {
+        UI::Widgets::IndexedScrollOffset off = share_from->scroll->position_no_offset();
+        UI::Widgets::IndexedScrollContentSize size_target = widget->scroll->content_size();
+        off.offset.x = std::min(off.offset.x, size_target.entry_size.x);
+        widget->scroll->scroll_to_no_smooth_scroll(off);
+    }
+
     void diff_text_view_reset_scroll_pos(DiffTextView* widget)
     {
         widget->scroll->scroll_to({});
@@ -601,6 +609,7 @@ namespace Diff
             if (resp.scroll_changed)
             {
                 UI::try_set_focus_widget(state, widget->id);
+                resp.scroll_dragged = r.scroll_dragged;
             }
         }
         CmdBuffer::push_clip(lst, content_clip);

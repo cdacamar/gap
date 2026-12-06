@@ -1433,10 +1433,13 @@ namespace Diff
         }
 
         // Note: This relies on only having the two panels.
-        DiffTextView* scroll_changed[] = {
-            nullptr,
-            nullptr
+        struct ScrollChangedResult
+        {
+            DiffTextView* view;
+            bool dragged;
         };
+
+        ScrollChangedResult scroll_changed[] = { {}, {} };
         uint64_t scroll_idx = 0;
 
         // Build leaf-UI.
@@ -1456,7 +1459,8 @@ namespace Diff
 
             // Build core widget.
             auto r = build_diff_text_view(child->view, child->draw_lst, state);
-            scroll_changed[scroll_idx++] = r.scroll_changed ? child->view : nullptr;
+            scroll_changed[scroll_idx].dragged = r.scroll_dragged;
+            scroll_changed[scroll_idx++].view = r.scroll_changed ? child->view : nullptr;
 
             CmdBuffer::pop_clip(child->draw_lst);
             CmdBuffer::pop_texture(child->draw_lst);
@@ -1467,7 +1471,7 @@ namespace Diff
 
         for EachIndex(i, std::size(scroll_changed))
         {
-            DiffTextView* view = scroll_changed[i];
+            DiffTextView* view = scroll_changed[i].view;
             if (view != nullptr)
             {
                 DiffTextView* share_to = panel->A.view;
@@ -1475,7 +1479,15 @@ namespace Diff
                 {
                     share_to = panel->B.view;
                 }
-                diff_text_view_share_scroll_pos(share_to, view);
+
+                if (scroll_changed[i].dragged)
+                {
+                    diff_text_view_share_scroll_pos_no_smooth_scroll(share_to, view);
+                }
+                else
+                {
+                    diff_text_view_share_scroll_pos(share_to, view);
+                }
             }
         }
 

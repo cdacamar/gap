@@ -80,6 +80,7 @@ namespace Diff
     struct DiffTextViewResponse
     {
         bool scroll_changed;
+        bool scroll_dragged;
     };
 
     struct DiffTextView;
@@ -96,6 +97,7 @@ namespace Diff
     void diff_text_view_populate_line_diff(DiffTextView* widget, MergedLineList lst);
     void diff_text_view_populate_text_blocks_diff(DiffTextView* widget, MergedTextList lst);
     void diff_text_view_share_scroll_pos(DiffTextView* widget, const DiffTextView* share_from);
+    void diff_text_view_share_scroll_pos_no_smooth_scroll(DiffTextView* widget, const DiffTextView* share_from);
     void diff_text_view_reset_scroll_pos(DiffTextView* widget);
     void diff_text_view_apply_context_window(DiffTextView* widget);
     void diff_text_view_sink_cached_diffs(DiffTextView* widget, const TextFile& text, MergedDiffView diff_lines, MergedTextBlocks diff_text_blocks);
