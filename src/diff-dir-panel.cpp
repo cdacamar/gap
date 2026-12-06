@@ -863,22 +863,53 @@ namespace Diff
             return false;
         }
         uint64_t diff_cache_size = panel->thread_data->diff_cache.size;
+        const bool no_cycle = Config::diff_state().no_diff_list_cycle;
 
         SelectedDiffFile next_sel = SelectedDiffFile::Sentinel;
         switch (order)
         {
         case NextDiffOrder::Next:
-            next_sel = SelectedDiffFile{ (rep(panel->selected_file) + 1) % diff_cache_size };
-            if (next_sel < panel->selected_file)
+            if (no_cycle)
             {
-                feed->queue_info("Back to first diff.");
+                if (panel->selected_file == SelectedDiffFile{ diff_cache_size - 1 })
+                {
+                    next_sel = panel->selected_file;
+                    feed->queue_info("Final diff reached.");
+                }
+                else
+                {
+                    next_sel = SelectedDiffFile{ (rep(panel->selected_file) + 1) };
+                }
+            }
+            else
+            {
+                next_sel = SelectedDiffFile{ (rep(panel->selected_file) + 1) % diff_cache_size };
+                if (next_sel < panel->selected_file)
+                {
+                    feed->queue_info("Back to first diff.");
+                }
             }
             break;
         case NextDiffOrder::Previous:
-            next_sel = SelectedDiffFile{ (rep(panel->selected_file) + diff_cache_size - 1) % diff_cache_size };
-            if (next_sel > panel->selected_file)
+            if (no_cycle)
             {
-                feed->queue_info("Back to last diff.");
+                if (panel->selected_file == SelectedDiffFile{})
+                {
+                    next_sel = panel->selected_file;
+                    feed->queue_info("Already at first diff.");
+                }
+                else
+                {
+                    next_sel = SelectedDiffFile{ (rep(panel->selected_file) + diff_cache_size - 1) % diff_cache_size };
+                }
+            }
+            else
+            {
+                next_sel = SelectedDiffFile{ (rep(panel->selected_file) + diff_cache_size - 1) % diff_cache_size };
+                if (next_sel > panel->selected_file)
+                {
+                    feed->queue_info("Back to last diff.");
+                }
             }
             break;
         }

@@ -285,6 +285,7 @@ namespace Config
             .diff_font_size = 14,
             .show_line_numbers = true,
             .word_based_diff = true,
+            .no_diff_list_cycle = false,
             .context_window = 3, // This is the default for Linux diff... so...
         };
 

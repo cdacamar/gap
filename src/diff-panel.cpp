@@ -1300,7 +1300,6 @@ namespace Diff
                             {
                                 resp.switch_diff = true;
                                 resp.order = PanelButtons(i) == PanelButtons::NextFile ? Diff::NextDiffOrder::Next : Diff::NextDiffOrder::Previous;
-                                
                             }
                             break;
                         }
